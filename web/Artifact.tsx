@@ -768,7 +768,7 @@ export function ArtifactPane({ preview, onClose, hidden, onFail, taskId }: { pre
             }
           >
             {dev
-              ? tr("It is the dev server “{name}” of this task's .claude/launch.json. Taskdesk can start it for you.", { name: dev.name })
+              ? tr("It is the dev server “{name}” of this task's .taskdesk/launch.json. Taskdesk can start it for you.", { name: dev.name })
               : <>
                   {why === "stopped" && tr("Nothing answers at its address any more. The task that started it may have stopped it when it was done.")}
                   {why === "local" && tr("Is its server still running?")}

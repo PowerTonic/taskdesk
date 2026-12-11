@@ -66,7 +66,7 @@ import { LinkPicker, taskLinks } from "./LinkPicker.tsx";
 import { TerminalPane, type TermSpec } from "./Terminal.tsx";
 import { SidePane as FilesPane } from "./SidePane.tsx";
 import { openTab, toggleTab, type Pane } from "./sidepane.ts";
-import { providerCan, refreshModels, useModels } from "./Models.tsx";
+import { providerCan, providerCliName, refreshModels, useModels } from "./Models.tsx";
 import { triggerDetail } from "./modeloptions.ts";
 import { OPEN_MODEL_EFFORT, OPEN_MODEL_PICKER, optionsOf } from "./ModelPicker.tsx";
 import { needsPerson } from "./view.ts";
@@ -3784,7 +3784,7 @@ export function App() {
         label: tr("Restart the preview's dev server"),
         group: "This task",
         keys: "⌥⇧R",
-        hint: tr("The server of .claude/launch.json the page in the preview belongs to"),
+        hint: tr("The server of .taskdesk/launch.json the page in the preview belongs to"),
         when: !!task && showPreview && !task.incognito,
         run: () => window.dispatchEvent(new Event(DEV_RESTART)),
       },
@@ -5770,7 +5770,7 @@ export function App() {
       }}
       onOpenClaude={() => {
         if (denied(task, "open-claude") || task.incognito) return;
-        void startTerm("Claude Code", () => api.openClaude(task.id));
+        void startTerm(providerCliName(task.provider) ?? "CLI", () => api.openClaude(task.id));
       }}
     />
   ) : null;

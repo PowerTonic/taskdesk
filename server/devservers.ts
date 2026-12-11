@@ -195,9 +195,9 @@ async function serverHost(): Promise<string | null> {
 }
 
 const READ_MARK = '@@taskdesk-launch-root ';
-const READ_SCRIPT = `for d in "$PWD" "$(git rev-parse --show-toplevel 2>/dev/null)"; do if [ -n "$d" ] && [ -f "$d/.claude/launch.json" ]; then printf '\\n${READ_MARK}%s\\n' "$d"; cat -- "$d/.claude/launch.json"; exit 0; fi; done; exit 3`;
+const READ_SCRIPT = `for d in "$PWD" "$(git rev-parse --show-toplevel 2>/dev/null)"; do for f in .taskdesk/launch.json .claude/launch.json; do if [ -n "$d" ] && [ -f "$d/$f" ]; then printf '\\n${READ_MARK}%s\\n' "$d"; cat -- "$d/$f"; exit 0; fi; done; done; exit 3`;
 
-/** The task's `.claude/launch.json` (its folder, else the git top level) and the folder it is in; null when there is none. */
+/** The task's `.taskdesk/launch.json` (or `.claude/launch.json` as fallback; its folder, else the git top level) and the folder it is in; null when there is none. */
 export async function readLaunch(task: Task): Promise<{ root: string; configs: DevConfig[]; errors: string[] } | null> {
   checkPlace(task);
   const owner = ownerOf(task);
@@ -219,7 +219,7 @@ export async function readLaunch(task: Task): Promise<{ root: string; configs: D
       child.stderr?.resume();
       const timer = setTimeout(() => child.kill(), 15_000);
       child.once('error', (e) => (clearTimeout(timer), reject(e)));
-      child.once('exit', () => (clearTimeout(timer), capped ? reject(new DevError(413, '.claude/launch.json is too large.')) : resolve(buf)));
+      child.once('exit', () => (clearTimeout(timer), capped ? reject(new DevError(413, 'launch.json is too large.')) : resolve(buf)));
     });
   } else {
     out = await new Promise<string>((resolve) => {
@@ -336,9 +336,9 @@ function withUnitLock<T>(unit: string, fn: () => Promise<T>): Promise<T> {
 /** Starts (or restarts) one dev server; waits until its port answers (up to `waitMs`). */
 export async function startDevServer(task: Task, name: string, waitMs = 45_000): Promise<{ ok: boolean; name: string; url: string | null; port: number | null; error?: string; log?: string }> {
   const launch = await readLaunch(task);
-  if (!launch) throw new DevError(404, 'This task\'s folder has no .claude/launch.json.');
+  if (!launch) throw new DevError(404, 'This task\'s folder has no .taskdesk/launch.json.');
   const c = launch.configs.find((x) => x.name === name);
-  if (!c) throw new DevError(404, `No dev server "${name}" in ${launch.root}/.claude/launch.json${launch.errors.length ? ` (${launch.errors.join('; ')})` : ''}.`);
+  if (!c) throw new DevError(404, `No dev server "${name}" in ${launch.root}/.taskdesk/launch.json${launch.errors.length ? ` (${launch.errors.join('; ')})` : ''}.`);
   const owner = ownerOf(task);
   const unit = devUnit(task.id, name);
   return withUnitLock(unit, async () => {
